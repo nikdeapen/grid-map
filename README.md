@@ -1,5 +1,9 @@
 # grid-map
 
+[![Crates.io](https://img.shields.io/crates/v/grid-map.svg)](https://crates.io/crates/grid-map)
+[![Docs.rs](https://docs.rs/grid-map/badge.svg)](https://docs.rs/grid-map)
+[![License: MIT](https://img.shields.io/crates/l/grid-map.svg)](https://opensource.org/licenses/MIT)
+
 This library provides two-dimensional grid maps.
 
 There is support for square and hexagonal grids as well as multiple coordinate integer sizes.
@@ -12,13 +16,13 @@ Map Configuration Examples:
 
 ```toml
 # 32-bit square map
-grid-map = "0.0.0"
+grid-map = "0.1.0-rc.1"
 
 # 16-bit hexagonal map (with flat tops)
-world-map = { package = "grid-map", version = "0.0.0", features = ["scale-16", "hex-flat"] }
+world-map = { package = "grid-map", version = "0.1.0-rc.1", features = ["scale-16", "hex-flat"] }
 
 # 8-bit hexagonal map with pointy tops
-city-map = { package = "grid-map", version = "0.0.0", features = ["scale-8", "hex-pointy"] } 
+city-map = { package = "grid-map", version = "0.1.0-rc.1", features = ["scale-8", "hex-pointy"] } 
 ```
 
 ### Scale (mutually exclusive, default: `scale-32`)
