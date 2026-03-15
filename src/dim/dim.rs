@@ -28,7 +28,6 @@ impl Dim {
 
     /// Gets the size.
     pub fn size(&self) -> usize {
-        // todo -- overflow on u32 - 32 bit machines?
         self.w as usize * self.h as usize
     }
 
@@ -47,5 +46,51 @@ impl Debug for Dim {
 impl Display for Dim {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}x{}", self.w, self.h)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Dim, Loc, Scale};
+
+    #[test]
+    fn size() {
+        let dim: Dim = Dim::new(3, 4);
+        assert_eq!(dim.size(), 12);
+    }
+
+    #[test]
+    fn size_zero() {
+        let dim: Dim = Dim::new(0, 5);
+        assert_eq!(dim.size(), 0);
+    }
+
+    #[test]
+    fn size_max() {
+        let dim: Dim = Dim::new(Scale::MAX, Scale::MAX);
+        let expected: usize = Scale::MAX as usize * Scale::MAX as usize;
+        assert_eq!(dim.size(), expected);
+    }
+
+    #[test]
+    fn contains_inside() {
+        let dim: Dim = Dim::new(3, 3);
+        assert!(dim.contains(Loc::new(0, 0)));
+        assert!(dim.contains(Loc::new(2, 2)));
+        assert!(dim.contains(Loc::new(1, 0)));
+    }
+
+    #[test]
+    fn contains_outside() {
+        let dim: Dim = Dim::new(3, 3);
+        assert!(!dim.contains(Loc::new(3, 0)));
+        assert!(!dim.contains(Loc::new(0, 3)));
+        assert!(!dim.contains(Loc::new(3, 3)));
+    }
+
+    #[test]
+    fn contains_zero_dim() {
+        let dim: Dim = Dim::new(0, 0);
+        assert!(!dim.contains(Loc::new(0, 0)));
     }
 }

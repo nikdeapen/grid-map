@@ -34,3 +34,35 @@ impl<T: Default> GridMap<T> {
         Self::new(dims, |_| T::default())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::{Dim, GridMap, Loc};
+
+    #[test]
+    fn new_cell_fn_receives_correct_locs() {
+        let dims: Dim = Dim::new(3, 2);
+        let map: GridMap<Loc> = GridMap::new(dims, |loc| loc);
+        for loc in dims.locs() {
+            assert_eq!(*map.get(loc), loc);
+        }
+    }
+
+    #[test]
+    fn new_clone_all_cells_equal() {
+        let dims: Dim = Dim::new(3, 3);
+        let map: GridMap<u8> = GridMap::new_clone(dims, 42);
+        for loc in dims.locs() {
+            assert_eq!(*map.get(loc), 42);
+        }
+    }
+
+    #[test]
+    fn new_default_all_cells_default() {
+        let dims: Dim = Dim::new(2, 2);
+        let map: GridMap<u8> = GridMap::new_default(dims);
+        for loc in dims.locs() {
+            assert_eq!(*map.get(loc), 0);
+        }
+    }
+}

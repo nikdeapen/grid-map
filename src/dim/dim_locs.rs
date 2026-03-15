@@ -29,7 +29,7 @@ impl Iterator for DimLocs {
     type Item = Loc;
 
     fn next(&mut self) -> Option<Loc> {
-        if self.current.y < self.dims.h {
+        if self.current.x < self.dims.w && self.current.y < self.dims.h {
             let loc: Loc = Loc::new(self.current.x, self.current.y);
             self.current.x += 1;
             if self.current.x >= self.dims.w {
@@ -50,3 +50,44 @@ impl Iterator for DimLocs {
 }
 
 impl ExactSizeIterator for DimLocs {}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Dim, Loc};
+
+    #[test]
+    fn locs_order() {
+        let dim: Dim = Dim::new(2, 2);
+        let locs: Vec<Loc> = dim.locs().collect();
+        assert_eq!(
+            locs,
+            vec![
+                Loc::new(0, 0),
+                Loc::new(1, 0),
+                Loc::new(0, 1),
+                Loc::new(1, 1),
+            ]
+        );
+    }
+
+    #[test]
+    fn locs_count() {
+        let dim: Dim = Dim::new(4, 3);
+        assert_eq!(dim.locs().count(), 12);
+    }
+
+    #[test]
+    fn locs_empty() {
+        let dim: Dim = Dim::new(0, 5);
+        assert_eq!(dim.locs().count(), 0);
+    }
+
+    #[test]
+    fn locs_exact_size() {
+        let dim: Dim = Dim::new(3, 3);
+        let mut iter = dim.locs();
+        assert_eq!(iter.len(), 9);
+        iter.next();
+        assert_eq!(iter.len(), 8);
+    }
+}
