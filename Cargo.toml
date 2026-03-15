@@ -8,3 +8,10 @@ homepage = "https://github.com/nikdeapen/grid-map"
 authors = ["Nik Deapen <nik@deapen.com>"]
 edition = "2024"
 license = "MIT"
+
+[features]
+default = ["scale-32"]
+
+scale-8 = []
+scale-16 = []
+scale-32 = []
