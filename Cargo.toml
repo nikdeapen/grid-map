@@ -1,0 +1,10 @@
+[package]
+name = "grid-map"
+version = "0.0.0"
+description = "This library provides two-dimensional grid maps."
+readme = "README.md"
+repository = "https://github.com/nikdeapen/grid-map"
+homepage = "https://github.com/nikdeapen/grid-map"
+authors = ["Nik Deapen <nik@deapen.com>"]
+edition = "2024"
+license = "MIT"
