@@ -1,0 +1,72 @@
+on:
+  pull_request:
+    branches: [ "master" ]
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  build:
+    name: Build ${{ matrix.features }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        features:
+          - scale-8,square
+          - scale-8,hex-flat
+          - scale-8,hex-pointy
+          - scale-16,square
+          - scale-16,hex-flat
+          - scale-16,hex-pointy
+          - scale-32,square
+          - scale-32,hex-flat
+          - scale-32,hex-pointy
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          components: clippy
+      - name: Build
+        run: cargo build --no-default-features --features ${{ matrix.features }} --verbose
+      - name: Test
+        run: cargo test --no-default-features --features ${{ matrix.features }} --verbose
+      - name: Lint
+        run: cargo clippy --no-default-features --features ${{ matrix.features }} --all-targets -- -D warnings
+  build-default:
+    name: Build default
+    runs-on: ubuntu-latest
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          components: clippy
+      - name: Build
+        run: cargo build --verbose
+      - name: Test
+        run: cargo test --verbose
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+  lint-all:
+    name: Lint All Features
+    runs-on: ubuntu-latest
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --check
+  status:
+    name: Build
+    needs: [ build, build-default, lint-all ]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "All checks passed."
