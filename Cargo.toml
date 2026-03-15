@@ -10,8 +10,12 @@ edition = "2024"
 license = "MIT"
 
 [features]
-default = ["scale-32"]
+default = ["scale-32", "square"]
 
 scale-8 = []
 scale-16 = []
 scale-32 = []
+
+square = []
+hex-flat = []
+hex-pointy = []
