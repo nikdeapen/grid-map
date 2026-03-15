@@ -1,4 +1,4 @@
-use crate::Scale;
+use crate::{Loc, Scale};
 use std::fmt::{Debug, Display, Formatter};
 
 /// Two-dimensional grid dimensions.
@@ -30,6 +30,11 @@ impl Dim {
     pub fn size(&self) -> usize {
         // todo -- overflow on u32 - 32 bit machines?
         self.w as usize * self.h as usize
+    }
+
+    /// Checks if the `loc` is within the dimensions.
+    pub const fn contains(&self, loc: Loc) -> bool {
+        loc.x < self.w && loc.y < self.h
     }
 }
 
