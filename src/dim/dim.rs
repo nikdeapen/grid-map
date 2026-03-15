@@ -2,7 +2,7 @@ use crate::{Loc, Scale};
 use std::fmt::{Debug, Display, Formatter};
 
 /// Two-dimensional grid dimensions.
-#[derive(Copy, Clone, Eq, PartialEq, Hash)]
+#[derive(Copy, Clone, Eq, PartialEq, Hash, Default)]
 pub struct Dim {
     pub w: Scale,
     pub h: Scale,

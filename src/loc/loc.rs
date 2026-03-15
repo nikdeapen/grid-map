@@ -2,7 +2,7 @@ use crate::Scale;
 use std::fmt::{Debug, Display, Formatter};
 
 /// A two-dimensional grid location.
-#[derive(Copy, Clone, Eq, PartialEq, Hash)]
+#[derive(Copy, Clone, Eq, PartialEq, Hash, Default)]
 pub struct Loc {
     pub x: Scale,
     pub y: Scale,
