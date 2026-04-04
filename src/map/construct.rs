@@ -22,7 +22,10 @@ impl<T: Clone> GridMap<T> {
 
     /// Creates a new grid map with the cloned `cell`.
     pub fn new_clone(dims: Dim, cell: T) -> Self {
-        Self::new(dims, |_| cell.clone())
+        Self {
+            dims,
+            cells: vec![cell; dims.size()],
+        }
     }
 }
 
@@ -40,7 +43,7 @@ mod tests {
     use crate::{Dim, GridMap, Loc};
 
     #[test]
-    fn new_cell_fn_receives_correct_locs() {
+    fn new() {
         let dims: Dim = Dim::new(3, 2);
         let map: GridMap<Loc> = GridMap::new(dims, |loc| loc);
         for loc in dims.locs() {
@@ -49,7 +52,7 @@ mod tests {
     }
 
     #[test]
-    fn new_clone_all_cells_equal() {
+    fn new_clone() {
         let dims: Dim = Dim::new(3, 3);
         let map: GridMap<u8> = GridMap::new_clone(dims, 42);
         for loc in dims.locs() {
@@ -58,7 +61,7 @@ mod tests {
     }
 
     #[test]
-    fn new_default_all_cells_default() {
+    fn new_default() {
         let dims: Dim = Dim::new(2, 2);
         let map: GridMap<u8> = GridMap::new_default(dims);
         for loc in dims.locs() {

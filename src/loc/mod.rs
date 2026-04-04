@@ -1,12 +1,9 @@
 pub use loc::*;
 
-mod loc;
-
-mod distance;
-
 #[cfg(feature = "hex-flat")]
-mod neighbor_hex_flat;
+mod hex_flat;
 #[cfg(feature = "hex-pointy")]
-mod neighbor_hex_pointy;
+mod hex_pointy;
+mod loc;
 #[cfg(feature = "square")]
-mod neighbor_square;
+mod square;
