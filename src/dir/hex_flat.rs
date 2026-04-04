@@ -14,7 +14,7 @@ pub enum Dir {
 impl Dir {
     //! Constants
 
-    /// All directions.
+    /// All directions. (clockwise from north)
     pub const ALL: [Dir; 6] = [
         Dir::North,
         Dir::NorthEast,
@@ -65,8 +65,33 @@ impl Dir {
     }
 }
 
-impl Display for crate::Dir {
+impl Display for Dir {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "{:?}", self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::Dir;
+
+    #[test]
+    fn opposite() {
+        for dir in Dir::ALL {
+            assert_ne!(dir.opposite(), dir);
+            assert_eq!(dir.opposite().opposite(), dir);
+        }
+    }
+
+    #[test]
+    fn left_right() {
+        for dir in Dir::ALL {
+            assert_ne!(dir.left(), dir);
+            assert_ne!(dir.right(), dir);
+            assert_eq!(dir.left().right(), dir);
+            assert_eq!(dir.right().left(), dir);
+            assert_eq!(dir.right().right().right().right().right().right(), dir);
+            assert_eq!(dir.left().left().left().left().left().left(), dir);
+        }
     }
 }

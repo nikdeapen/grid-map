@@ -23,6 +23,12 @@ impl From<(Scale, Scale)> for Loc {
     }
 }
 
+impl From<Loc> for (Scale, Scale) {
+    fn from(loc: Loc) -> Self {
+        (loc.x, loc.y)
+    }
+}
+
 impl Debug for Loc {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}", self)

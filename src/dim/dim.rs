@@ -1,4 +1,4 @@
-use crate::{Loc, Scale};
+use crate::{DimLocs, Loc, Scale};
 use std::fmt::{Debug, Display, Formatter};
 
 /// Two-dimensional grid dimensions.
@@ -11,7 +11,7 @@ pub struct Dim {
 impl Dim {
     //! Construction
 
-    /// Creates new dimensions
+    /// Creates new dimensions.
     pub const fn new(w: Scale, h: Scale) -> Self {
         Self { w, h }
     }
@@ -23,17 +23,32 @@ impl From<(Scale, Scale)> for Dim {
     }
 }
 
+impl From<Dim> for (Scale, Scale) {
+    fn from(dims: Dim) -> Self {
+        (dims.w, dims.h)
+    }
+}
+
 impl Dim {
     //! Properties
 
     /// Gets the size.
-    pub fn size(&self) -> usize {
+    pub const fn size(self) -> usize {
         self.w as usize * self.h as usize
     }
 
     /// Checks if the `loc` is within the dimensions.
-    pub const fn contains(&self, loc: Loc) -> bool {
+    pub const fn contains(self, loc: Loc) -> bool {
         loc.x < self.w && loc.y < self.h
+    }
+}
+
+impl Dim {
+    //! Iteration
+
+    /// Creates an iterator for the locations within the dimensions.
+    pub fn locs(self) -> DimLocs {
+        DimLocs::from(self)
     }
 }
 
@@ -55,42 +70,37 @@ mod tests {
 
     #[test]
     fn size() {
-        let dim: Dim = Dim::new(3, 4);
-        assert_eq!(dim.size(), 12);
+        let test_cases: &[(Scale, Scale, usize)] = &[
+            (3, 4, 12), // standard
+            (0, 5, 0),  // zero width
+            (5, 0, 0),  // zero height
+            (1, 1, 1),  // minimum non-zero
+            (
+                Scale::MAX,
+                Scale::MAX,
+                Scale::MAX as usize * Scale::MAX as usize,
+            ), // max scale
+        ];
+
+        for &(w, h, expected) in test_cases {
+            assert_eq!(Dim::new(w, h).size(), expected);
+        }
     }
 
     #[test]
-    fn size_zero() {
-        let dim: Dim = Dim::new(0, 5);
-        assert_eq!(dim.size(), 0);
-    }
+    fn contains() {
+        let test_cases: &[(Dim, Loc, bool)] = &[
+            (Dim::new(3, 3), Loc::new(0, 0), true),  // origin
+            (Dim::new(3, 3), Loc::new(2, 2), true),  // max corner
+            (Dim::new(3, 3), Loc::new(1, 0), true),  // interior
+            (Dim::new(3, 3), Loc::new(3, 0), false), // x out of bounds
+            (Dim::new(3, 3), Loc::new(0, 3), false), // y out of bounds
+            (Dim::new(3, 3), Loc::new(3, 3), false), // both out of bounds
+            (Dim::new(0, 0), Loc::new(0, 0), false), // zero dimensions
+        ];
 
-    #[test]
-    fn size_max() {
-        let dim: Dim = Dim::new(Scale::MAX, Scale::MAX);
-        let expected: usize = Scale::MAX as usize * Scale::MAX as usize;
-        assert_eq!(dim.size(), expected);
-    }
-
-    #[test]
-    fn contains_inside() {
-        let dim: Dim = Dim::new(3, 3);
-        assert!(dim.contains(Loc::new(0, 0)));
-        assert!(dim.contains(Loc::new(2, 2)));
-        assert!(dim.contains(Loc::new(1, 0)));
-    }
-
-    #[test]
-    fn contains_outside() {
-        let dim: Dim = Dim::new(3, 3);
-        assert!(!dim.contains(Loc::new(3, 0)));
-        assert!(!dim.contains(Loc::new(0, 3)));
-        assert!(!dim.contains(Loc::new(3, 3)));
-    }
-
-    #[test]
-    fn contains_zero_dim() {
-        let dim: Dim = Dim::new(0, 0);
-        assert!(!dim.contains(Loc::new(0, 0)));
+        for &(dim, loc, expected) in test_cases {
+            assert_eq!(dim.contains(loc), expected);
+        }
     }
 }

@@ -1,3 +1,5 @@
+#![allow(clippy::module_inception)]
+
 pub use dim::*;
 pub use dir::*;
 pub use loc::*;

@@ -1,15 +1,7 @@
 use crate::{Dim, Loc};
+use std::iter::FusedIterator;
 
-impl Dim {
-    //! Iteration
-
-    /// Returns an iterator over all locations in the dimensions
-    pub fn locs(self) -> DimLocs {
-        DimLocs::from(self)
-    }
-}
-
-/// An iterator over all `Loc`s in a `Dim`.
+/// Responsible for iterating over locations within dimensions.
 #[derive(Clone, Debug)]
 pub struct DimLocs {
     dims: Dim,
@@ -51,14 +43,16 @@ impl Iterator for DimLocs {
 
 impl ExactSizeIterator for DimLocs {}
 
+impl FusedIterator for DimLocs {}
+
 #[cfg(test)]
 mod tests {
     use crate::{Dim, Loc};
 
     #[test]
-    fn locs_order() {
-        let dim: Dim = Dim::new(2, 2);
-        let locs: Vec<Loc> = dim.locs().collect();
+    fn order() {
+        let dims: Dim = Dim::new(2, 2);
+        let locs: Vec<Loc> = dims.locs().collect();
         assert_eq!(
             locs,
             vec![
@@ -71,21 +65,21 @@ mod tests {
     }
 
     #[test]
-    fn locs_count() {
-        let dim: Dim = Dim::new(4, 3);
-        assert_eq!(dim.locs().count(), 12);
+    fn count() {
+        let dims: Dim = Dim::new(4, 3);
+        assert_eq!(dims.locs().count(), dims.size());
     }
 
     #[test]
-    fn locs_empty() {
-        let dim: Dim = Dim::new(0, 5);
-        assert_eq!(dim.locs().count(), 0);
+    fn empty() {
+        let dims: Dim = Dim::new(0, 5);
+        assert_eq!(dims.locs().count(), 0);
     }
 
     #[test]
-    fn locs_exact_size() {
-        let dim: Dim = Dim::new(3, 3);
-        let mut iter = dim.locs();
+    fn exact_size() {
+        let dims: Dim = Dim::new(3, 3);
+        let mut iter = dims.locs();
         assert_eq!(iter.len(), 9);
         iter.next();
         assert_eq!(iter.len(), 8);

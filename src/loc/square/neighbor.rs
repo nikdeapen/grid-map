@@ -4,6 +4,7 @@ impl Loc {
     //! Neighbors
 
     /// Gets the neighbor in the `dir`, or `None` if outside the `dims`.
+    #[inline]
     pub fn neighbor(self, dir: Dir, dims: Dim) -> Option<Loc> {
         match dir {
             Dir::North => {
@@ -40,6 +41,7 @@ impl Loc {
     }
 
     /// Gets the neighbor in the `dir`.
+    #[inline]
     pub fn neighbor_unchecked(self, dir: Dir) -> Loc {
         match dir {
             Dir::North => Loc::new(self.x, self.y - 1),
@@ -55,49 +57,41 @@ mod tests {
     use crate::{Dim, Dir, Loc};
 
     #[test]
-    fn neighbor_center() {
+    fn neighbor() {
         let dims: Dim = Dim::new(3, 3);
+        let test_cases: &[(Loc, Dir, Option<Loc>)] = &[
+            // center
+            (Loc::new(1, 1), Dir::North, Some(Loc::new(1, 0))),
+            (Loc::new(1, 1), Dir::East, Some(Loc::new(2, 1))),
+            (Loc::new(1, 1), Dir::South, Some(Loc::new(1, 2))),
+            (Loc::new(1, 1), Dir::West, Some(Loc::new(0, 1))),
+            // top-left corner
+            (Loc::new(0, 0), Dir::North, None),
+            (Loc::new(0, 0), Dir::West, None),
+            (Loc::new(0, 0), Dir::East, Some(Loc::new(1, 0))),
+            (Loc::new(0, 0), Dir::South, Some(Loc::new(0, 1))),
+            // bottom-right corner
+            (Loc::new(2, 2), Dir::East, None),
+            (Loc::new(2, 2), Dir::South, None),
+            (Loc::new(2, 2), Dir::North, Some(Loc::new(2, 1))),
+            (Loc::new(2, 2), Dir::West, Some(Loc::new(1, 2))),
+        ];
+        for &(loc, dir, expected) in test_cases {
+            assert_eq!(loc.neighbor(dir, dims), expected, "loc={loc} dir={dir}");
+        }
+
+        // unchecked matches checked
         let loc: Loc = Loc::new(1, 1);
-        assert_eq!(loc.neighbor(Dir::North, dims), Some(Loc::new(1, 0)));
-        assert_eq!(loc.neighbor(Dir::East, dims), Some(Loc::new(2, 1)));
-        assert_eq!(loc.neighbor(Dir::South, dims), Some(Loc::new(1, 2)));
-        assert_eq!(loc.neighbor(Dir::West, dims), Some(Loc::new(0, 1)));
-    }
-
-    #[test]
-    fn neighbor_top_left_corner() {
-        let dims: Dim = Dim::new(3, 3);
-        let loc: Loc = Loc::new(0, 0);
-        assert_eq!(loc.neighbor(Dir::North, dims), None);
-        assert_eq!(loc.neighbor(Dir::West, dims), None);
-        assert_eq!(loc.neighbor(Dir::East, dims), Some(Loc::new(1, 0)));
-        assert_eq!(loc.neighbor(Dir::South, dims), Some(Loc::new(0, 1)));
-    }
-
-    #[test]
-    fn neighbor_bottom_right_corner() {
-        let dims: Dim = Dim::new(3, 3);
-        let loc: Loc = Loc::new(2, 2);
-        assert_eq!(loc.neighbor(Dir::East, dims), None);
-        assert_eq!(loc.neighbor(Dir::South, dims), None);
-        assert_eq!(loc.neighbor(Dir::North, dims), Some(Loc::new(2, 1)));
-        assert_eq!(loc.neighbor(Dir::West, dims), Some(Loc::new(1, 2)));
-    }
-
-    #[test]
-    fn neighbor_unchecked_matches_neighbor() {
-        let dims: Dim = Dim::new(5, 5);
-        let loc: Loc = Loc::new(2, 2);
         for dir in Dir::ALL {
             assert_eq!(
                 loc.neighbor(dir, dims).unwrap(),
-                loc.neighbor_unchecked(dir),
+                loc.neighbor_unchecked(dir)
             );
         }
     }
 
     #[test]
-    fn neighbor_opposite_roundtrip() {
+    fn neighbor_unchecked() {
         let loc: Loc = Loc::new(2, 2);
         for dir in Dir::ALL {
             let n: Loc = loc.neighbor_unchecked(dir);

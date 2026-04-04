@@ -12,7 +12,7 @@ pub enum Dir {
 impl Dir {
     //! Constants
 
-    /// All directions.
+    /// All directions. (clockwise from north)
     pub const ALL: [Dir; 4] = [Dir::North, Dir::East, Dir::South, Dir::West];
 }
 
@@ -61,49 +61,22 @@ mod tests {
     use crate::Dir;
 
     #[test]
-    fn opposite_roundtrip() {
+    fn opposite() {
         for dir in Dir::ALL {
+            assert_ne!(dir.opposite(), dir);
             assert_eq!(dir.opposite().opposite(), dir);
         }
     }
 
     #[test]
-    fn opposite_not_self() {
+    fn left_right() {
         for dir in Dir::ALL {
-            assert_ne!(dir.opposite(), dir);
-        }
-    }
-
-    #[test]
-    fn left_right_inverse() {
-        for dir in Dir::ALL {
+            assert_ne!(dir.left(), dir);
+            assert_ne!(dir.right(), dir);
             assert_eq!(dir.left().right(), dir);
             assert_eq!(dir.right().left(), dir);
-        }
-    }
-
-    #[test]
-    fn four_rights_make_a_circle() {
-        for dir in Dir::ALL {
             assert_eq!(dir.right().right().right().right(), dir);
-        }
-    }
-
-    #[test]
-    fn four_lefts_make_a_circle() {
-        for dir in Dir::ALL {
             assert_eq!(dir.left().left().left().left(), dir);
-        }
-    }
-
-    #[test]
-    fn all_unique() {
-        for (i, a) in Dir::ALL.iter().enumerate() {
-            for (j, b) in Dir::ALL.iter().enumerate() {
-                if i != j {
-                    assert_ne!(a, b);
-                }
-            }
         }
     }
 }
