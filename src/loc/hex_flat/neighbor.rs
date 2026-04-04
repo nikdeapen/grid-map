@@ -148,7 +148,10 @@ mod tests {
         // unchecked matches checked (even and odd columns)
         for &loc in &[Loc::new(2, 2), Loc::new(3, 2)] {
             for dir in Dir::ALL {
-                assert_eq!(loc.neighbor(dir, dims).unwrap(), loc.neighbor_unchecked(dir));
+                assert_eq!(
+                    loc.neighbor(dir, dims).unwrap(),
+                    loc.neighbor_unchecked(dir)
+                );
             }
         }
     }
