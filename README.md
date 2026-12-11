@@ -44,3 +44,12 @@ city-map = { package = "grid-map", version = "0.1.0-rc.2", features = ["scale-8"
 - `Loc` -- grid location (x, y)
 - `Dir` -- cardinal directions (varies by grid type)
 - `GridMap<T>` -- a two-dimensional grid map
+
+## Geometry
+
+The tiles are a tile across, with x running east and y running south.
+
+- `Loc::middle` -- the middle of a tile
+- `Dir::step` -- the step from the middle of a tile to its neighbor's
+- `Loc::CORNER_RADIUS` -- the distance from the middle of a tile to its corners
+- `Loc::ROW_SPACING` (`hex-pointy`) and `Loc::COLUMN_SPACING` (`hex-flat`) -- the distance between rows or columns
