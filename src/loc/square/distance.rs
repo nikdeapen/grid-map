@@ -1,4 +1,4 @@
-use crate::Loc;
+use crate::{Loc, Shape};
 
 impl Loc {
     //! Distance
@@ -8,6 +8,19 @@ impl Loc {
         let dx: usize = self.x.abs_diff(other.x) as usize;
         let dy: usize = self.y.abs_diff(other.y) as usize;
         dx + dy
+    }
+
+    /// Gets the fewest steps to the `other` location, on a grid of the `shape`.
+    ///
+    /// # Note
+    /// - The steps may cross the edges of the shape that join.
+    pub fn distance(self, other: Loc, shape: Shape) -> usize {
+        let [x, y]: [i64; 2] = [i64::from(self.x), i64::from(self.y)];
+        shape
+            .copies(other)
+            .map(|[ox, oy]: [i64; 2]| ((ox - x).abs() + (oy - y).abs()) as usize)
+            .min()
+            .unwrap_or_default()
     }
 }
 

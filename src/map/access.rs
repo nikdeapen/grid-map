@@ -7,7 +7,7 @@ impl<T> GridMap<T> {
 
     /// Gets the cell at the location
     pub fn get(&self, loc: Loc) -> &T {
-        debug_assert!(self.dims.contains(loc));
+        debug_assert!(self.dims().contains(loc));
 
         let index: usize = self.index(loc);
         &self.cells[index]
@@ -15,7 +15,7 @@ impl<T> GridMap<T> {
 
     /// Gets the mutable cell at the location
     pub fn get_mut(&mut self, loc: Loc) -> &mut T {
-        debug_assert!(self.dims.contains(loc));
+        debug_assert!(self.dims().contains(loc));
 
         let index: usize = self.index(loc);
         &mut self.cells[index]
@@ -23,7 +23,7 @@ impl<T> GridMap<T> {
 
     /// Sets the cell at the location
     pub fn set(&mut self, loc: Loc, cell: T) {
-        debug_assert!(self.dims.contains(loc));
+        debug_assert!(self.dims().contains(loc));
 
         let index: usize = self.index(loc);
         self.cells[index] = cell;

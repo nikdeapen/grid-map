@@ -13,7 +13,10 @@ impl<T> GridMap<T> {
             let loc: Loc = Self::loc(dims, i);
             cells.push(cell_fn(loc));
         }
-        Self { dims, cells }
+        Self {
+            shape: dims.into(),
+            cells,
+        }
     }
 }
 
@@ -23,7 +26,7 @@ impl<T: Clone> GridMap<T> {
     /// Creates a new grid map with the cloned `cell`.
     pub fn new_clone(dims: Dim, cell: T) -> Self {
         Self {
-            dims,
+            shape: dims.into(),
             cells: vec![cell; dims.size()],
         }
     }

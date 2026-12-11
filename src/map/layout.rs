@@ -5,11 +5,11 @@ impl<T> GridMap<T> {
 
     /// Converts a `loc` to a cell index
     pub(in crate::map) fn index(&self, loc: Loc) -> usize {
-        debug_assert!(self.dims.contains(loc));
+        debug_assert!(self.dims().contains(loc));
 
         let x: usize = loc.x as usize;
         let y: usize = loc.y as usize;
-        let w: usize = self.dims.w as usize;
+        let w: usize = self.dims().w as usize;
         y * w + x
     }
 
