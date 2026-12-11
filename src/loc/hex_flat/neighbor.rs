@@ -1,93 +1,25 @@
-use crate::{Dim, Dir, Loc, Scale};
+use crate::{Dir, Loc, Shape};
 
 impl Loc {
     //! Neighbors
 
-    /// Gets the neighbor in the `dir`, or `None` if outside the `dims`.
+    /// Gets the neighbor in the `dir`.
+    ///
+    /// # Note
+    /// - It wraps across the edges of the `shape` that join, and is `None` past the others.
     #[inline]
-    pub fn neighbor(self, dir: Dir, dims: Dim) -> Option<Loc> {
-        let even: bool = self.x.is_multiple_of(2);
-        match dir {
-            Dir::North => {
-                if self.y > 0 {
-                    Some(Loc::new(self.x, self.y - 1))
-                } else {
-                    None
-                }
-            }
-            Dir::South => {
-                let y: Scale = self.y + 1;
-                if y < dims.h {
-                    Some(Loc::new(self.x, y))
-                } else {
-                    None
-                }
-            }
-            Dir::NorthEast => {
-                let x: Scale = self.x + 1;
-                if x < dims.w {
-                    if even {
-                        if self.y > 0 {
-                            Some(Loc::new(x, self.y - 1))
-                        } else {
-                            None
-                        }
-                    } else {
-                        Some(Loc::new(x, self.y))
-                    }
-                } else {
-                    None
-                }
-            }
-            Dir::SouthEast => {
-                let x: Scale = self.x + 1;
-                if x < dims.w {
-                    if even {
-                        Some(Loc::new(x, self.y))
-                    } else {
-                        let y: Scale = self.y + 1;
-                        if y < dims.h {
-                            Some(Loc::new(x, y))
-                        } else {
-                            None
-                        }
-                    }
-                } else {
-                    None
-                }
-            }
-            Dir::SouthWest => {
-                if self.x > 0 {
-                    if even {
-                        Some(Loc::new(self.x - 1, self.y))
-                    } else {
-                        let y: Scale = self.y + 1;
-                        if y < dims.h {
-                            Some(Loc::new(self.x - 1, y))
-                        } else {
-                            None
-                        }
-                    }
-                } else {
-                    None
-                }
-            }
-            Dir::NorthWest => {
-                if self.x > 0 {
-                    if even {
-                        if self.y > 0 {
-                            Some(Loc::new(self.x - 1, self.y - 1))
-                        } else {
-                            None
-                        }
-                    } else {
-                        Some(Loc::new(self.x - 1, self.y))
-                    }
-                } else {
-                    None
-                }
-            }
-        }
+    pub fn neighbor(self, dir: Dir, shape: Shape) -> Option<Loc> {
+        // The eastern and western neighbors of odd columns are a row farther south.
+        let odd: i64 = i64::from(self.x % 2);
+        let (dx, dy): (i64, i64) = match dir {
+            Dir::North => (0, -1),
+            Dir::NorthEast => (1, odd - 1),
+            Dir::SouthEast => (1, odd),
+            Dir::South => (0, 1),
+            Dir::SouthWest => (-1, odd),
+            Dir::NorthWest => (-1, odd - 1),
+        };
+        shape.offset(self, dx, dy)
     }
 
     /// Gets the neighbor in the `dir`.
@@ -107,7 +39,7 @@ impl Loc {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Dim, Dir, Loc};
+    use crate::{Dim, Dir, Loc, Shape, Wrap};
 
     #[test]
     fn neighbor() {
@@ -142,14 +74,18 @@ mod tests {
             (Loc::new(4, 4), Dir::North, Some(Loc::new(4, 3))),
         ];
         for &(loc, dir, expected) in test_cases {
-            assert_eq!(loc.neighbor(dir, dims), expected, "loc={loc} dir={dir}");
+            assert_eq!(
+                loc.neighbor(dir, dims.into()),
+                expected,
+                "loc={loc} dir={dir}"
+            );
         }
 
         // unchecked matches checked (even and odd columns)
         for &loc in &[Loc::new(2, 2), Loc::new(3, 2)] {
             for dir in Dir::ALL {
                 assert_eq!(
-                    loc.neighbor(dir, dims).unwrap(),
+                    loc.neighbor(dir, dims.into()).unwrap(),
                     loc.neighbor_unchecked(dir)
                 );
             }
@@ -163,6 +99,28 @@ mod tests {
                 let n: Loc = loc.neighbor_unchecked(dir);
                 assert_eq!(n.neighbor_unchecked(dir.opposite()), loc);
             }
+        }
+    }
+
+    #[test]
+    fn neighbor_wrapped() {
+        let shape: Shape = Shape::new(Dim::new(4, 4), Wrap::new(true, true));
+        let test_cases: &[(Loc, Dir, Loc)] = &[
+            (Loc::new(0, 2), Dir::NorthWest, Loc::new(3, 1)),
+            (Loc::new(0, 2), Dir::SouthWest, Loc::new(3, 2)),
+            (Loc::new(3, 1), Dir::NorthEast, Loc::new(0, 1)),
+            (Loc::new(3, 1), Dir::SouthEast, Loc::new(0, 2)),
+            (Loc::new(2, 0), Dir::North, Loc::new(2, 3)),
+            (Loc::new(2, 0), Dir::NorthEast, Loc::new(3, 3)),
+            (Loc::new(1, 3), Dir::South, Loc::new(1, 0)),
+            (Loc::new(1, 3), Dir::SouthEast, Loc::new(2, 0)),
+        ];
+        for &(loc, dir, expected) in test_cases {
+            assert_eq!(
+                loc.neighbor(dir, shape),
+                Some(expected),
+                "loc={loc} dir={dir}"
+            );
         }
     }
 }

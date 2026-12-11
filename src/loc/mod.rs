@@ -7,3 +7,6 @@ mod hex_pointy;
 mod loc;
 #[cfg(feature = "square")]
 mod square;
+
+#[cfg(test)]
+mod tests;

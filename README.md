@@ -44,6 +44,20 @@ city-map = { package = "grid-map", version = "0.1.0-rc.3", features = ["scale-8"
 - `Loc` -- grid location (x, y)
 - `Dir` -- cardinal directions (varies by grid type)
 - `GridMap<T>` -- a two-dimensional grid map
+- `Wrap` -- which edges of a grid join the opposite ones
+- `Shape` -- the dimensions of a grid and its wrap
+
+## Wrapping
+
+A grid can wrap around its edges, like a map of the world that wraps east to west.
+
+```rust
+let map: GridMap<u8> = GridMap::new_default(Dim::new(80, 50)).with_wrap(Wrap::new(true, false));
+```
+
+- `Loc::neighbor` and `Loc::distance` take the `Shape`, and cross the edges that join.
+- `Shape::offset` moves a location by columns and rows, across the edges that join.
+- A pointy-top hex grid wraps `y` only with an even height, and a flat-top one wraps `x` only with an even width.
 
 ## Geometry
 
