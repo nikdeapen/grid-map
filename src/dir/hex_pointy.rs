@@ -1,4 +1,3 @@
-use crate::Loc;
 use std::fmt::{Display, Formatter};
 
 /// A direction on a hex grid with pointy tops.
@@ -66,22 +65,6 @@ impl Dir {
     }
 }
 
-impl Dir {
-    //! Geometry
-
-    /// Gets the step from the middle of a tile to its neighbor's, in tiles east and south.
-    pub const fn step(self) -> [f64; 2] {
-        match self {
-            Dir::NorthEast => [0.5, -Loc::ROW_SPACING],
-            Dir::East => [1.0, 0.0],
-            Dir::SouthEast => [0.5, Loc::ROW_SPACING],
-            Dir::SouthWest => [-0.5, Loc::ROW_SPACING],
-            Dir::West => [-1.0, 0.0],
-            Dir::NorthWest => [-0.5, -Loc::ROW_SPACING],
-        }
-    }
-}
-
 impl Display for Dir {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "{:?}", self)
@@ -97,14 +80,6 @@ mod tests {
         for dir in Dir::ALL {
             assert_ne!(dir.opposite(), dir);
             assert_eq!(dir.opposite().opposite(), dir);
-        }
-    }
-
-    #[test]
-    fn step() {
-        for dir in Dir::ALL {
-            let [x, y]: [f64; 2] = dir.step();
-            assert!((x.hypot(y) - 1.0).abs() < 1e-9, "dir={dir}");
         }
     }
 

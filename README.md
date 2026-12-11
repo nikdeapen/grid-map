@@ -46,6 +46,8 @@ city-map = { package = "grid-map", version = "0.1.0-rc.3", features = ["scale-8"
 - `GridMap<T>` -- a two-dimensional grid map
 - `Wrap` -- which edges of a grid join the opposite ones
 - `Shape` -- the dimensions of a grid and its wrap
+- `Layout` -- where the tiles of a grid lie in space
+- `Point` -- a point on a grid, in tiles
 
 ## Wrapping
 
@@ -61,9 +63,14 @@ let map: GridMap<u8> = GridMap::new_default(Dim::new(80, 50)).with_wrap(Wrap::ne
 
 ## Geometry
 
-The tiles are a tile across, with x running east and y running south.
+A `Layout` places the tiles of a grid in space, for drawing it. It's the only part that uses floats.
 
-- `Loc::middle` -- the middle of a tile
-- `Dir::step` -- the step from the middle of a tile to its neighbor's
-- `Loc::CORNER_RADIUS` -- the distance from the middle of a tile to its corners
-- `Loc::ROW_SPACING` (`hex-pointy`) and `Loc::COLUMN_SPACING` (`hex-flat`) -- the distance between rows or columns
+```rust
+let layout: Layout = Layout::new(map.shape());
+let middle: Point = layout.middle(loc);
+```
+
+- The tiles are a tile across, with x running east and y running south.
+- `middle` and `step` place a tile and the step to its neighbor, and `span` is the grid's size.
+- `loc_at` finds the tile a point is in, across the edges that join.
+- `wrap` and `nearest_copy` move a point between its copies, across the edges that join.

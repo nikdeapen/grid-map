@@ -50,20 +50,6 @@ impl Dir {
     }
 }
 
-impl Dir {
-    //! Geometry
-
-    /// Gets the step from the middle of a tile to its neighbor's, in tiles east and south.
-    pub const fn step(self) -> [f64; 2] {
-        match self {
-            Dir::North => [0.0, -1.0],
-            Dir::East => [1.0, 0.0],
-            Dir::South => [0.0, 1.0],
-            Dir::West => [-1.0, 0.0],
-        }
-    }
-}
-
 impl Display for Dir {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "{:?}", self)
@@ -79,14 +65,6 @@ mod tests {
         for dir in Dir::ALL {
             assert_ne!(dir.opposite(), dir);
             assert_eq!(dir.opposite().opposite(), dir);
-        }
-    }
-
-    #[test]
-    fn step() {
-        for dir in Dir::ALL {
-            let [x, y]: [f64; 2] = dir.step();
-            assert!((x.hypot(y) - 1.0).abs() < 1e-9, "dir={dir}");
         }
     }
 
