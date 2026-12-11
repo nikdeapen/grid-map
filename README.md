@@ -16,13 +16,13 @@ Map Configuration Examples:
 
 ```toml
 # 32-bit square map
-grid-map = "0.1.0-rc.2"
+grid-map = "0.1.0-rc.3"
 
 # 16-bit hexagonal map (with flat tops)
-world-map = { package = "grid-map", version = "0.1.0-rc.2", features = ["scale-16", "hex-flat"] }
+world-map = { package = "grid-map", version = "0.1.0-rc.3", features = ["scale-16", "hex-flat"] }
 
 # 8-bit hexagonal map with pointy tops
-city-map = { package = "grid-map", version = "0.1.0-rc.2", features = ["scale-8", "hex-pointy"] } 
+city-map = { package = "grid-map", version = "0.1.0-rc.3", features = ["scale-8", "hex-pointy"] } 
 ```
 
 ### Scale (mutually exclusive, default: `scale-32`)
