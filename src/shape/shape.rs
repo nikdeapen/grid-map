@@ -62,8 +62,16 @@ impl Shape {
     pub fn offset(self, loc: Loc, dx: i64, dy: i64) -> Option<Loc> {
         debug_assert!(self.dim.contains(loc));
 
-        let x: Scale = Self::wrap_axis(i64::from(loc.x) + dx, self.dim.w, self.wrap.x)?;
-        let y: Scale = Self::wrap_axis(i64::from(loc.y) + dy, self.dim.h, self.wrap.y)?;
+        self.loc(i64::from(loc.x) + dx, i64::from(loc.y) + dy)
+    }
+
+    /// Gets the location of column `x` and row `y`, which may be past the grid's edges.
+    ///
+    /// # Note
+    /// - It wraps across the edges that join, and is `None` past the others.
+    pub(crate) fn loc(self, x: i64, y: i64) -> Option<Loc> {
+        let x: Scale = Self::wrap_axis(x, self.dim.w, self.wrap.x)?;
+        let y: Scale = Self::wrap_axis(y, self.dim.h, self.wrap.y)?;
         Some(Loc::new(x, y))
     }
 
