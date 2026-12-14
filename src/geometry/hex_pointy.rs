@@ -1,5 +1,5 @@
 use crate::geometry::round_axial;
-use crate::{Dim, Dir, Layout, Loc, Point};
+use crate::{Corner, Dim, Dir, Layout, Loc, Point};
 
 impl Layout {
     //! Constants
@@ -22,6 +22,17 @@ impl Layout {
     pub fn middle(self, loc: Loc) -> Point {
         let x: f64 = f64::from(loc.x) + 0.5 * f64::from(loc.y % 2);
         Point::new(x, f64::from(loc.y) * Self::ROW_SPACING)
+    }
+
+    /// Gets the position of the `corner` in space.
+    pub fn corner(self, corner: Corner) -> Point {
+        let middle: Point = self.middle(corner.tile());
+        let dy: f64 = if corner.is_top() {
+            -Self::CORNER_RADIUS
+        } else {
+            Self::CORNER_RADIUS
+        };
+        Point::new(middle.x, middle.y + dy)
     }
 
     /// Gets the step from the middle of a tile to its neighbor's in the `dir`.

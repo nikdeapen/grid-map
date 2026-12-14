@@ -43,6 +43,8 @@ city-map = { package = "grid-map", version = "0.1.0-rc.4", features = ["scale-8"
 - `Dim` -- grid dimensions (width, height)
 - `Loc` -- grid location (x, y)
 - `Dir` -- cardinal directions (varies by grid type)
+- `Edge` -- an undirected edge between 2 adjacent tiles
+- `Corner` -- a corner where adjacent tiles meet
 - `GridMap<T>` -- a two-dimensional grid map
 - `Wrap` -- which edges of a grid join the opposite ones
 - `Shape` -- the dimensions of a grid and its wrap
@@ -57,8 +59,9 @@ A grid can wrap around its edges, like a map of the world that wraps east to wes
 let map: GridMap<u8> = GridMap::new_default(Dim::new(80, 50)).with_wrap(Wrap::new(true, false));
 ```
 
-- `Loc::neighbor` and `Loc::distance` take the `Shape`, and cross the edges that join.
-- `Shape::offset` moves a location by columns and rows, across the edges that join.
+- `Loc::neighbor`, `Loc::neighbors` and `Loc::distance` take the `Shape`, and cross the edges that join.
+- `Shape::offset`, `Shape::regions`, `Shape::region` and `Shape::region_ids` cross the edges that join.
+- `Edge` and `Corner` provide canonical tile-edge and tile-corner topology for any `Shape`.
 - A pointy-top hex grid wraps `y` only with an even height, and a flat-top one wraps `x` only with an even width.
 
 ## Geometry
@@ -71,6 +74,6 @@ let middle: Point = layout.middle(loc);
 ```
 
 - The tiles are a tile across, with x running east and y running south.
-- `middle` and `step` place a tile and the step to its neighbor, and `span` is the grid's size.
+- `middle`, `corner` and `step` place a tile, a corner and the step to its neighbor, and `span` is the grid's size.
 - `loc_at` finds the tile a point is in, across the edges that join.
 - `wrap` and `nearest_copy` move a point between its copies, across the edges that join.

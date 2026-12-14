@@ -70,7 +70,7 @@ impl Layout {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Dim, Dir, Layout, Loc, Point, Shape, Wrap};
+    use crate::{Corner, Dim, Dir, Layout, Loc, Point, Shape, Wrap};
 
     /// Gets the layouts the tests run on.
     fn layouts() -> Vec<Layout> {
@@ -153,6 +153,29 @@ mod tests {
             assert_eq!(wrap.y, (near.y - point.y).abs() < 1e-9, "{layout:?}");
             if wrap.x && wrap.y {
                 assert_eq!(layout.loc_at(far), layout.loc_at(point), "{layout:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn corners_are_equidistant_from_their_tiles() {
+        for layout in layouts() {
+            let shape: Shape = layout.shape();
+            for loc in shape.dim().locs() {
+                for corner in Corner::of(loc) {
+                    let Some(tiles) = corner.tiles(shape) else {
+                        continue;
+                    };
+                    let point: Point = layout.corner(corner);
+                    for tile in tiles {
+                        let middle: Point = layout.nearest_copy(layout.middle(tile), point);
+                        let distance: f64 = (middle.x - point.x).hypot(middle.y - point.y);
+                        assert!(
+                            (distance - Layout::CORNER_RADIUS).abs() < 1e-9,
+                            "{layout:?} {corner} tile={tile} distance={distance}"
+                        );
+                    }
+                }
             }
         }
     }
