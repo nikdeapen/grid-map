@@ -1,4 +1,4 @@
-use crate::{Dim, Dir, Layout, Loc, Point};
+use crate::{Corner, Dim, Dir, Layout, Loc, Point};
 
 impl Layout {
     //! Constants
@@ -13,6 +13,12 @@ impl Layout {
     /// Gets the middle of the tile at the `loc`.
     pub fn middle(self, loc: Loc) -> Point {
         Point::new(f64::from(loc.x), f64::from(loc.y))
+    }
+
+    /// Gets the position of the `corner` in space.
+    pub fn corner(self, corner: Corner) -> Point {
+        let middle: Point = self.middle(corner.tile());
+        Point::new(middle.x - 0.5, middle.y - 0.5)
     }
 
     /// Gets the step from the middle of a tile to its neighbor's in the `dir`.

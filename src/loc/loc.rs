@@ -1,4 +1,4 @@
-use crate::Scale;
+use crate::{Dir, Scale, Shape};
 use std::fmt::{Debug, Display, Formatter};
 
 /// A two-dimensional grid location.
@@ -11,9 +11,23 @@ pub struct Loc {
 impl Loc {
     //! Construction
 
-    /// Creates a new location
+    /// Creates a new location.
     pub const fn new(x: Scale, y: Scale) -> Self {
         Self { x, y }
+    }
+}
+
+impl Loc {
+    //! Neighbors
+
+    /// Gets the neighbors of the location on a grid of the `shape`, in [Dir::ALL] order.
+    ///
+    /// # Note
+    /// - It wraps across the edges of the `shape` that join, and skips those past the others.
+    pub fn neighbors(self, shape: Shape) -> impl Iterator<Item = Loc> {
+        Dir::ALL
+            .into_iter()
+            .filter_map(move |dir: Dir| self.neighbor(dir, shape))
     }
 }
 
